@@ -5,7 +5,7 @@ from models.observacion import Observacion
 from models.trayectoria import Trayectoria
 from pipeline.contexto import ContextoPipeline
 from pipeline.etapa import EtapaPipeline
-
+import pandas as pd
 
 class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]]):
     """Agrupa validación, organización y reconstrucción de trayectorias."""
@@ -19,6 +19,20 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
         for expe in experimentos:
             total = len(expe.observaciones)
             validas = self._validar_observaciones(expe.observaciones)
+            filas = [(obs.id_peaton, obs.frame) for obs in validas]
+            datos = pd.DataFrame(filas, columns=["id", "frame"])
+            #Use groupby para poder agrupar todos los frames por id
+            pasoOg = datos.groupby("id")["frame"].diff()
+            retrocesos = (pasoOg < 0).sum()
+            duplicados = datos.duplicated(["id", "frame"]).sum()
+            #aqui tenemos los datos ordenados y agrupamos el paso cuando los datos esten ordenados con groupby
+            ordenados = datos.sort_values(["id", "frame"])
+            paso = ordenados.groupby("id")["frame"].diff()
+            saltos = paso[paso > 1]
+            faltantes = int((saltos - 1).sum()) #aqui se guardaran los frames faltantes
+            print(f"{expe.nombre}: {retrocesos} retrocesos, {duplicados} filas duplicadas")
+            print(f"{len(saltos)} saltos, {faltantes} frames faltantes en las trayectorias")
+
             organizadas = self._organizar_observaciones(validas)
 
             expe.observaciones = validas
