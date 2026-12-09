@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from math import dist
-
+import numpy as np
 from .observacion import Observacion
 
 
@@ -13,9 +13,16 @@ class Trayectoria:
         return [(o.x, o.y) for o in self.observaciones]
 
     def calcular_distancia_total(self) -> float:
-        p = self._puntos()
-        return sum(dist(a, b) for a, b in zip(p, p[1:]))
+        if len(self.observaciones) < 2:
+            return 0
+        listaPntos = np.array(self._puntos())
+        x = listaPntos[:, 0]
+        y = listaPntos[:, 1]
+        distX = (x[1:] - x[:-1]) #para entenderlo es desde el primero - el anterior a ese
+        distY = (y[1:] - y[:-1]) # y[:-1] es basicamente dame todo num hasta antes del ultimo
+        tramos = (distX**2 + distY**2) ** 0.5
 
+        return float(tramos.sum())
     def calcular_desplazamiento(self) -> float:
         p = self._puntos()
         return dist(p[0], p[-1]) if len(p) >= 2 else 0.0
