@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 from typing import Sequence
-
 from pipeline.contexto import ContextoPipeline
 from pipeline.pipeline import Pipeline
 from stages import (

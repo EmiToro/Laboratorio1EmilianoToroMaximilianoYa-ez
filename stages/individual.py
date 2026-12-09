@@ -1,5 +1,6 @@
 
 import math
+from time import perf_counter
 from models.experimento import Experimento
 from models.trayectoria import Trayectoria
 from pipeline.contexto import ContextoPipeline
@@ -43,6 +44,34 @@ class AnalisisIndividual(EtapaPipeline[list[Experimento], list[Experimento]]):
                 print(f"Distancia con Lab 1: {round(dLab1, 3)} m")
                 print(f"Distancia con NumPy: {round(dAora, 3)} m")
                 #printeamos la distancia con lab 1 y lo comparamos con la nueva usando numpy
+
+            if expe is experimentos[0] and expe.trayectorias:
+                trayect = expe.trayectorias
+                tLab1 = []
+                tNumpy = []
+
+                for i in range(7):
+                    inicio = perf_counter()
+                    dist_lab1 = [t.calcular_distancia_total_lab1() for t in trayect]
+                    tLab1.append((perf_counter() - inicio) * 1000)
+
+                    inicio = perf_counter()
+                    dist_numpy = [t.calcular_distancia_total() for t in trayect]
+                    tNumpy.append((perf_counter() - inicio) * 1000)
+                tolerancia = 0.001 #los metros
+                medianaLab1 = sorted(tLab1)[3]
+                medianaNumpy = sorted(tNumpy)[3]
+                diffMediana = medianaNumpy - medianaLab1
+                cont = 0 #contador que puse para ver si coinciden o no
+                for a, b in zip(dist_lab1, dist_numpy):
+                    if abs(a-b) <= tolerancia:
+                        cont += 1
+                print("\n Comparamos las distancias!! \n")
+                print(f"{expe.nombre}: {len(expe.observaciones)} observaciones")
+                print(f"Distancias que coinciden: {cont} de {len(trayect)}")
+                print(f"Mediana Lab 1: {round(medianaLab1, 3)} ms")
+                print(f"Mediana NumPy: {round(medianaNumpy, 3)} ms")
+                print(f"Diferencia entre funcion de lab1 y la nueva de Numpy es: {round(diffMediana, 3)} ms")
         return experimentos
 
     def _calcular_indicadores(
