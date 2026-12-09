@@ -34,7 +34,15 @@ class AnalisisIndividual(EtapaPipeline[list[Experimento], list[Experimento]]):
                 f"Análisis individual completado para: {expe.nombre} "
                 f"({len(expe.trayectorias)} trayectorias analizadas)"
             )
-
+            if expe.trayectorias and expe.trayectorias[0].indicadores: #para verificar la diferencia en recorrido con las 2 funciones 
+                primera = expe.trayectorias[0]
+                distancia = primera.indicadores["distancia_total"]
+                dLab1 = primera.calcular_distancia_total_lab1()
+                dAora = primera.calcular_distancia_total()
+                print(f"Peaton {primera.id_peaton}")
+                print(f"Distancia con Lab 1: {round(dLab1, 3)} m")
+                print(f"Distancia con NumPy: {round(dAora, 3)} m")
+                #printeamos la distancia con lab 1 y lo comparamos con la nueva usando numpy
         return experimentos
 
     def _calcular_indicadores(
