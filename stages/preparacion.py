@@ -19,14 +19,17 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
         for expe in experimentos:
             total = len(expe.observaciones)
             validas = self._validar_observaciones(expe.observaciones)
-            filas = [(obs.id_peaton, obs.frame) for obs in validas]
-            datos = pd.DataFrame(filas, columns=["id", "frame"])
+            filas = [(obs.id_peaton, obs.frame, obs.x, obs.y, obs.z) for obs in validas]
+            datos = pd.DataFrame(filas, columns=["id", "frame", "x_m", "y_m", "z_m"]) #los cambie para usar pandas
             #Use groupby para poder agrupar todos los frames por id
             pasoOg = datos.groupby("id")["frame"].diff()
             retrocesos = (pasoOg < 0).sum()
             duplicados = datos.duplicated(["id", "frame"]).sum()
             #aqui tenemos los datos ordenados y agrupamos el paso cuando los datos esten ordenados con groupby
             ordenados = datos.sort_values(["id", "frame"])
+            contexto.ruta_salida.mkdir(parents=True, exist_ok=True)
+            archivo = contexto.ruta_salida / f"{expe.nombre}_observaciones.csv"
+            ordenados.to_csv(archivo, index=False)
             paso = ordenados.groupby("id")["frame"].diff()
             saltos = paso[paso > 1]
             faltantes = int((saltos - 1).sum()) #aqui se guardaran los frames faltantes
