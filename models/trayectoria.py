@@ -23,6 +23,12 @@ class Trayectoria:
         tramos = (distX**2 + distY**2) ** 0.5
 
         return float(tramos.sum())
+
+    def calcular_distancia_total_lab1(self) -> float: #elimine mi funcion anterior por error, se me olvido que hay que comparar entre las 2 
+        p = self._puntos()
+
+        return sum(dist(a, b) for a, b in zip(p, p[1:]))
+    
     def calcular_desplazamiento(self) -> float:
         p = self._puntos()
         return dist(p[0], p[-1]) if len(p) >= 2 else 0.0
