@@ -21,9 +21,11 @@ class AnalisisEspacial(EtapaPipeline[list[Experimento], list[Experimento]]):
             expe.zonas = self._analizar_zonas(expe, expe.fps)
             expe.densidad = self._calcular_densidad(expe, expe.fps)
             expe.flujo = self._calcular_flujo(expe, expe.fps)
-
             print(f"Análisis espacial completado para: {expe.nombre}")
-
+            if "dimensiones" in expe.zonas:
+                limites = expe.zonas["dimensiones"]
+                print(f"Rango X: {limites['min_x']} a {limites['max_x']} m")
+                print(f"Rango Y: {limites['min_y']} a {limites['max_y']} m")
         return experimentos
 
     def _analizar_zonas(
