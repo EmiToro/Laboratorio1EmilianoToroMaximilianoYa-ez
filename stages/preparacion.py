@@ -25,22 +25,32 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
             pasoOg = datos.groupby("id")["frame"].diff()
             retrocesos = (pasoOg < 0).sum()
             duplicados = datos.duplicated(["id", "frame"]).sum()
+
             #aqui tenemos los datos ordenados y agrupamos el paso cuando los datos esten ordenados con groupby
             ordenados = datos.sort_values(["id", "frame"])
             contexto.ruta_salida.mkdir(parents=True, exist_ok=True)
             archivo = contexto.ruta_salida / f"{expe.nombre}_observaciones.csv"
             ordenados.to_csv(archivo, index=False)
             paso = ordenados.groupby("id")["frame"].diff()
+
             #preparamos el calculo de rapidez
             grupos = ordenados.groupby("id")
             distX = grupos["x_m"].diff()
             distY = grupos["y_m"].diff()
             ordenados["distancia_m"] = (distX**2 + distY**2)**0.5
-            ordenados["dt_s"] = paso / expe.fps
+            ordenados["dt_s"] = paso / expe.fps 
             ordenados["rapidez_m_s"] = ordenados["distancia_m"] / ordenados["dt_s"].where(paso > 0)
-            rapidez_continua = ordenados["rapidez_m_s"].where(paso == 1)
-            cambio_rapidez = rapidez_continua.groupby(ordenados["id"]).diff()
-            ordenados["aceleracion_m_s2"] = cambio_rapidez * expe.fps
+
+            #Tuve que cambiar la aceleracion pero voy a ver si funciona ahora
+            ordenados["paso_frame"] = paso 
+            ordenados["t_medio_s"] = ordenados["frame"] / expe.fps - ordenados["dt_s"] / 2
+
+            cambio_rapidez = grupos["rapidez_m_s"].diff()
+            tiempo_entre_rapideces = grupos["t_medio_s"].diff()
+
+            ordenados["aceleracion_m_s2"] = (
+                cambio_rapidez / tiempo_entre_rapideces.where(tiempo_entre_rapideces > 0)
+            )
             archivo_rapidez = contexto.ruta_salida / f"{expe.nombre}_rapidez.csv" #creamos un csv rapidez para ver el resultado
             ordenados.to_csv(archivo_rapidez, index=False)
             saltos = paso[paso > 1]
