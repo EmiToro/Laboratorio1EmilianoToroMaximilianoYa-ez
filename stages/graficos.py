@@ -140,7 +140,7 @@ def graficosComparar(rapideces, flujos, salida):
         etiquetas.append(nombre[-2:])
 
     plt.figure(figsize=(9, 5))
-    plt.boxplot(valores, flierprops={"markersize": 2})
+    plt.boxplot(valores, showfliers=False)
     plt.xticks(range(1, len(etiquetas) + 1), etiquetas)
     plt.title("Distribución de rapidez por experimento")
     plt.xlabel("Experimento")
