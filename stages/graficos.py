@@ -129,7 +129,7 @@ def graficosExp(datos, pares, curvas, carpeta):
     guardar(carpeta, "07_residuos.png") 
 
 
-def graficosCompara(rapideces, flujos, salida):
+def graficosComparar(rapideces, flujos, salida):
 
     # diagrama de caja por experimento
     valores = []

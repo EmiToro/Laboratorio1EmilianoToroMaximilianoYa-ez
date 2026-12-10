@@ -147,7 +147,7 @@ class AnalisisLab2(EtapaPipeline):
             datos = pd.read_csv(archivo)
             datos = datos.sort_values(["id", "frame"]).reset_index(drop=True)
             agregarMedias(datos) #esta funcion deberia sacar las medias de los datos
-
+            datos["s10_m"] = calcEspacio(datos)
             cambioEspacio = datos.groupby("id")["s10_m"].diff()
             espacioAnterior = datos["s10_m"] - cambioEspacio 
             datos["s_tramo_m"] = (espacioAnterior + datos["s10_m"]) / 2
