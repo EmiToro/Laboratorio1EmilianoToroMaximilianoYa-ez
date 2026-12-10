@@ -84,6 +84,52 @@ def agregarMedias(datos):
     datos["media5"] = medias5
     datos["media15"] = medias15 
 
+def calcFlujo(datos, fps):
+    ancho = datos["x_m"].max() - datos["x_m"].min()
+    largo = datos["y_m"].max() - datos["y_m"].min()
+    area = ancho * largo
+    linea = (datos["y_m"].max() + datos["y_m"].min()) / 2
+
+    cruces = []
+    for peatón, grupo in datos.groupby("id"):
+        y = grupo["y_m"].to_numpy()
+        frames = grupo["frame"].to_numpy()
+
+        for i in range(1, len(y)):
+            sube = y[i - 1] < linea <= y[i]
+            baja = y[i - 1] > linea >= y[i]
+            if sube or baja:
+                cruces.append(frames[i])
+                break
+
+    cuadros = datos.groupby("frame").agg(
+        personas=("id", "count"),
+        v=("rapidez_m_s", "mean"),
+    )
+    inicio = int(datos["frame"].min())
+    fin = int(datos["frame"].max())
+    cuadros = cuadros.reindex(range(inicio, fin + 1))
+
+    cuadros["rho"] = cuadros["personas"] / area if area > 0 else np.nan
+    cuadros["q"] = cuadros["rho"] * cuadros["v"]
+    cuadros["cruces"] = 0
+    for frame in cruces:
+        cuadros.loc[frame, "cruces"] += 1
+
+    ancho = max(1, round(10 * fps))
+    ventanas = (cuadros.index - inicio) // ancho
+    flujo = cuadros.groupby(ventanas).agg(
+        rho=("rho", "mean"),
+        v=("v", "mean"),
+        q=("q", "mean"),
+        cruces=("cruces", "sum"),
+        frames=("cruces", "size"),
+    )
+    flujo["t_s"] = flujo.index * ancho / fps
+    flujo["duracion_s"] = flujo["frames"] / fps
+    flujo["J"] = flujo["cruces"] / flujo["duracion_s"]
+    return flujo, cuadros["rho"].mean()
+
 
 #hacemos la clase para el analisislab2
 class AnalisisLab2(EtapaPipeline):
@@ -115,8 +161,14 @@ class AnalisisLab2(EtapaPipeline):
                 listaMetricas.append(fila)
 
             pares.to_csv(salida / f"{expe.nombre}_predicciones.csv.gz", index=False)
-
             resumen = resumirRapi(datos) 
+            #calculamos el flujo y la densidad usando la funcion que hice
+            flujo, densidad_media = calcFlujo(datos, expe.fps)
+            #y creamos su propio csv por nombre de expermiento
+            flujo.to_csv(salida / f"{expe.nombre}_flujo.csv", index=False)
+            resumen["densidad_media"] = densidad_media
+            resumen["flujo_cruce"] = flujo["cruces"].sum() / flujo["duracion_s"].sum()
+            
             resumen["espaciamiento_m"] = datos["s10_m"].mean() 
             resumen["experimento"] = expe.nombre
             listaResumenes.append(resumen)
