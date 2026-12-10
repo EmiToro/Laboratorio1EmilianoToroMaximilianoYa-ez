@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from pipeline.etapa import EtapaPipeline
-from stages.modelos_lab2 import calcEspacio
+from stages.modelos_lab2 import calcEspacio, ajustarModelos
 
 def resumirRapi(datos):
     rapidez = datos["rapidez_m_s"].dropna()
@@ -89,7 +89,9 @@ def agregarMedias(datos):
 class AnalisisLab2(EtapaPipeline):
     def ejecutar(self, experimentos, contexto):
         salida = contexto.ruta_salida
-        resumenes = []
+        listaResumenes = []
+        listaParam = []
+        listaMetricas = []
 
         for expe in experimentos:
             archivo = salida / f"{expe.nombre}_rapidez.csv"
@@ -100,19 +102,35 @@ class AnalisisLab2(EtapaPipeline):
             cambioEspacio = datos.groupby("id")["s10_m"].diff()
             espacioAnterior = datos["s10_m"] - cambioEspacio 
             datos["s_tramo_m"] = (espacioAnterior + datos["s10_m"]) / 2
+
+            #usamos la funcion ajustarModelos y sacamos lista de parametros y metricas 
+            pares, parametros, metricas, curvas = ajustarModelos(datos)
+
+            for fila in parametros:
+                fila["experimento"] = expe.nombre
+                listaParam.append(fila)
+
+            for fila in metricas:
+                fila["experimento"] = expe.nombre
+                listaMetricas.append(fila)
+
+            pares.to_csv(salida / f"{expe.nombre}_predicciones.csv.gz", index=False)
+
             resumen = resumirRapi(datos) 
             resumen["espaciamiento_m"] = datos["s10_m"].mean() 
             resumen["experimento"] = expe.nombre
-            resumenes.append(resumen)
+            listaResumenes.append(resumen)
 
             datos.to_csv(
                 salida / f"{expe.nombre}_cinematica.csv.gz",
                 index=False
             )
 
-        pd.DataFrame(resumenes).to_csv(
+        pd.DataFrame(listaResumenes).to_csv(
             salida / "estadisticas_experimentos.csv",
             index=False
         )
-
+        #usando pandas creamos con las listas de parametros y metricas archivos csv para verificarlos y analizarlos
+        pd.DataFrame(listaParam).to_csv(salida / "parametros.csv", index=False)
+        pd.DataFrame(listaMetricas).to_csv(salida / "metricas.csv", index=False)
         return experimentos
