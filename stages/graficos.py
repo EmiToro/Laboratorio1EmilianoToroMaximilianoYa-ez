@@ -129,4 +129,58 @@ def graficosExp(datos, pares, curvas, carpeta):
     guardar(carpeta, "07_residuos.png") 
 
 
-def graficosCompara(rapideces, flujos, salida)
+def graficosCompara(rapideces, flujos, salida):
+
+    # diagrama de caja por experimento
+    valores = []
+    etiquetas = []
+
+    for nombre in rapideces:
+        valores.append(rapideces[nombre])
+        etiquetas.append(nombre[-2:])
+
+    plt.figure(figsize=(9, 5))
+    plt.boxplot(valores, flierprops={"markersize": 2})
+    plt.xticks(range(1, len(etiquetas) + 1), etiquetas)
+    plt.title("Distribución de rapidez por experimento")
+    plt.xlabel("Experimento")
+    plt.ylabel("Rapidez (m/s)")
+    guardar(salida, "03_cajas.png")
+
+    # hice el flujo y la densidad en una figura de cuatro paneles
+    plt.figure(figsize=(12, 8))
+
+    plt.subplot(2, 2, 1)
+    for nombre in flujos:
+        tabla = flujos[nombre]
+        plt.plot(tabla["t_s"], tabla["rho"], label=nombre[-2:])
+    plt.title("Densidad en el tiempo")
+    plt.xlabel("Tiempo (s)")
+    plt.ylabel("Densidad (peatones/m²)")
+    plt.legend(title="Experimento", fontsize=8, ncol=2)
+
+    plt.subplot(2, 2, 2)
+    for nombre in flujos:
+        tabla = flujos[nombre]
+        plt.plot(tabla["t_s"], tabla["v"])
+    plt.title("Rapidez en el tiempo")
+    plt.xlabel("Tiempo (s)")
+    plt.ylabel("Rapidez media (m/s)")
+
+    plt.subplot(2, 2, 3)
+    for nombre in flujos:
+        tabla = flujos[nombre]
+        plt.plot(tabla["t_s"], tabla["J"])
+    plt.title("Flujo de cruce")
+    plt.xlabel("Tiempo (s)")
+    plt.ylabel("Flujo J (peatones/s)")
+
+    plt.subplot(2, 2, 4)
+    for nombre in flujos:
+        tabla = flujos[nombre]
+        plt.scatter(tabla["rho"], tabla["q"], s=12)
+    plt.title("Densidad y flujo específico")
+    plt.xlabel("Densidad (peatones/m²)")
+    plt.ylabel("Flujo q (peatones/(m·s))")
+
+    guardar(salida, "08_flujo_densidad.png")

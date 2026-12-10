@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 from pipeline.etapa import EtapaPipeline
 from stages.modelos_lab2 import calcEspacio, ajustarModelos
+from stages.graficos import graficosExp, graficosComparar
 
 def resumirRapi(datos):
     rapidez = datos["rapidez_m_s"].dropna()
@@ -138,6 +139,8 @@ class AnalisisLab2(EtapaPipeline):
         listaResumenes = []
         listaParam = []
         listaMetricas = []
+        rapideces = {}
+        flujos = {} 
 
         for expe in experimentos:
             archivo = salida / f"{expe.nombre}_rapidez.csv"
@@ -177,6 +180,9 @@ class AnalisisLab2(EtapaPipeline):
                 salida / f"{expe.nombre}_cinematica.csv.gz",
                 index=False
             )
+            rapideces[expe.nombre] = datos["rapidez_m_s"].dropna().to_numpy()
+            flujos[expe.nombre] = flujo
+            graficosExp(datos, pares, curvas, salida / expe.nombre)
 
         pd.DataFrame(listaResumenes).to_csv(
             salida / "estadisticas_experimentos.csv",
@@ -185,4 +191,7 @@ class AnalisisLab2(EtapaPipeline):
         #usando pandas creamos con las listas de parametros y metricas archivos csv para verificarlos y analizarlos
         pd.DataFrame(listaParam).to_csv(salida / "parametros.csv", index=False)
         pd.DataFrame(listaMetricas).to_csv(salida / "metricas.csv", index=False)
+        #si tenemos rapideces que haga los graficos comparativos
+        if rapideces:
+            graficosComparar(rapideces, flujos, salida)
         return experimentos
