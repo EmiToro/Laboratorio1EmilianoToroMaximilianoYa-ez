@@ -53,6 +53,9 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
             distX = grupos["x_m"].diff()
             distY = grupos["y_m"].diff()
             ordenados["distancia_m"] = (distX**2 + distY**2)**0.5
+            #por si hay un error con los fps
+            if expe.fps is None or not (0 < expe.fps < float("inf")):
+                raise ValueError("Los FPS deben ser un número positivo y finito")
             ordenados["dt_s"] = paso / expe.fps 
             ordenados["rapidez_m_s"] = ordenados["distancia_m"] / ordenados["dt_s"].where(paso > 0)
 
