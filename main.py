@@ -58,6 +58,7 @@ def main(argumentos: Sequence[str] | None = None) -> int:
         AnalisisLab2(),
         ComparacionExperimentos(),
         ExportacionResultados(),
+
     ]
     pipeline = Pipeline(etapas)
 
@@ -66,7 +67,6 @@ def main(argumentos: Sequence[str] | None = None) -> int:
     print(f"  Salida: {contexto.ruta_salida}")
     frecuencia = str(contexto.fps) if contexto.fps is not None else "no especificada"
     print(f"  Frecuencia (fps): {frecuencia}")
-
     return 0 if pipeline.ejecutar(contexto) else 1
 
 
