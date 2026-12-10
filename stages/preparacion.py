@@ -31,6 +31,18 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
             archivo = contexto.ruta_salida / f"{expe.nombre}_observaciones.csv"
             ordenados.to_csv(archivo, index=False)
             paso = ordenados.groupby("id")["frame"].diff()
+            #preparamos el calculo de rapidez
+            grupos = ordenados.groupby("id")
+            distX = grupos["x_m"].diff()
+            distY = grupos["y_m"].diff()
+            ordenados["distancia_m"] = (distX**2 + distY**2)**0.5
+            ordenados["dt_s"] = paso / expe.fps
+            ordenados["rapidez_m_s"] = ordenados["distancia_m"] / ordenados["dt_s"].where(paso > 0)
+            rapidez_continua = ordenados["rapidez_m_s"].where(paso == 1)
+            cambio_rapidez = rapidez_continua.groupby(ordenados["id"]).diff()
+            ordenados["aceleracion_m_s2"] = cambio_rapidez * expe.fps
+            archivo_rapidez = contexto.ruta_salida / f"{expe.nombre}_rapidez.csv" #creamos un csv rapidez para ver el resultado
+            ordenados.to_csv(archivo_rapidez, index=False)
             saltos = paso[paso > 1]
             faltantes = int((saltos - 1).sum()) #aqui se guardaran los frames faltantes
             print(f"{expe.nombre}: {retrocesos} retrocesos, {duplicados} filas duplicadas")
