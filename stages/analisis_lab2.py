@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from pipeline.etapa import EtapaPipeline
-
+from stages.modelos_lab2 import calcEspacio
 
 def resumirRapi(datos):
     rapidez = datos["rapidez_m_s"].dropna()
@@ -48,6 +48,43 @@ def resumirRapi(datos):
         "atipicos": int(datos["atipico_iqr"].sum()),
     }
 
+#funcion para agregar las medias 
+def agregarMedias(datos):
+    ids = datos["id"].to_numpy()
+    pasos = datos["paso_frame"].to_numpy()
+    rapideces = datos["rapidez_m_s"].to_numpy()
+
+    ventana = []
+    medias5 = []
+    medias15 = []
+    segmentos = []
+    segmento = 0
+
+    for i in range(len(datos)):
+        if i == 0 or ids[i] != ids[i - 1] or pasos[i] != 1:
+            ventana = []
+            segmento += 1
+        else:
+            ventana.append(rapideces[i])
+            ventana = ventana[-15:]
+
+        segmentos.append(segmento)
+
+        if len(ventana) >= 5:
+            medias5.append(sum(ventana[-5:]) / 5)
+        else:
+            medias5.append(float("nan"))
+
+        if len(ventana) == 15:
+            medias15.append(sum(ventana) / 15)
+        else:
+            medias15.append(float("nan"))
+
+    datos["segmento"] = segmentos
+    datos["media5"] = medias5
+    datos["media15"] = medias15 
+
+
 #hacemos la clase para el analisislab2
 class AnalisisLab2(EtapaPipeline):
     def ejecutar(self, experimentos, contexto):
@@ -58,8 +95,13 @@ class AnalisisLab2(EtapaPipeline):
             archivo = salida / f"{expe.nombre}_rapidez.csv"
             datos = pd.read_csv(archivo)
             datos = datos.sort_values(["id", "frame"]).reset_index(drop=True)
+            agregarMedias(datos) #esta funcion deberia sacar las medias de los datos
 
-            resumen = resumirRapi(datos)
+            cambioEspacio = datos.groupby("id")["s10_m"].diff()
+            espacioAnterior = datos["s10_m"] - cambioEspacio 
+            datos["s_tramo_m"] = (espacioAnterior + datos["s10_m"]) / 2
+            resumen = resumirRapi(datos) 
+            resumen["espaciamiento_m"] = datos["s10_m"].mean() 
             resumen["experimento"] = expe.nombre
             resumenes.append(resumen)
 
