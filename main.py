@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Sequence
 from pipeline.contexto import ContextoPipeline
 from pipeline.pipeline import Pipeline
+from stages.analisis_lab2 import AnalisisLab2
 from stages import (
     AnalisisIndividual,
     AnalisisEspacial,
@@ -54,6 +55,7 @@ def main(argumentos: Sequence[str] | None = None) -> int:
         PreparacionTrayectorias(),
         AnalisisIndividual(),
         AnalisisEspacial(),
+        AnalisisLab2(),
         ComparacionExperimentos(),
         ExportacionResultados(),
     ]
