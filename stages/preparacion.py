@@ -94,7 +94,7 @@ class PreparacionTrayectorias(EtapaPipeline[list[Experimento], list[Experimento]
                 "fps": expe.fps,
                 "filas cargadas": total,
                 "filas utiles": len(ordenados),
-                "coordenadas invalidas": int((coordInvalidas == False).sum()),
+                "coordenadas invalidas": coordInvalidas,
                 "filas par repetido": duplicados,
                 "retrocesos": int(retrocesos),
                 "saltos": len(saltos),
