@@ -1,7 +1,7 @@
 # Laboratorio 2 · Análisis de trayectorias peatonales
 
-**Autor del Laboratorio 2:** Emiliano Toro Rojas  
-**Curso:** Programación Científica, Universidad Católica del Norte
+**Autor:** Emiliano Toro Rojas  
+Programación Científica, Universidad Católica del Norte
 
 Este proyecto continúa el análisis de trayectorias del Laboratorio 1. A partir de ocho experimentos en un corredor, calculé la rapidez de los peatones, la distancia media a sus diez vecinos más cercanos y el flujo de personas que cruzan la línea central. Comparé el modelo lineal y el de Weidmann para evaluar qué tan bien predicen la rapidez en datos reservados para prueba.
 
